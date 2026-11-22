@@ -17,6 +17,9 @@ codegen-units = 1
 incremental = false
 panic = "abort"
 
+[build-dependencies]
+grev = { version = "0.2", default-features = false }
+
 [dependencies]
 anyhow = { version = "1", default-features = false, features = ["std"] }
 clap = { version = "4", default-features = false, features = ["std", "derive", "error-context", "help", "suggestions", "usage"] }
