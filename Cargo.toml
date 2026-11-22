@@ -17,6 +17,10 @@ codegen-units = 1
 incremental = false
 panic = "abort"
 
+[dependencies]
+anyhow = { version = "1", default-features = false, features = ["std"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+
 [lints.rust]
 deprecated_safe = "warn"
 future_incompatible = "warn"

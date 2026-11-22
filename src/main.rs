@@ -4,6 +4,12 @@
 //! A command line utility for keeping a netcup DNS A record up to date.
 
 
-fn main() {
-  println!("Hello, world!");
+mod pubip;
+
+use anyhow::Result;
+
+fn main() -> Result<()> {
+  let addr = pubip::retrieve()?;
+  println!("{addr}");
+  Ok(())
 }
