@@ -11,6 +11,7 @@ use clap::Parser;
 /// A tiny command line utility for keeping a netcup DNS A record up to
 /// date.
 #[derive(Debug, Parser)]
+#[command(version = env!("VERSION"))]
 pub(crate) struct Args {
   /// The IPv4 address to hand to netcup.
   ///
