@@ -19,6 +19,7 @@ panic = "abort"
 
 [dependencies]
 anyhow = { version = "1", default-features = false, features = ["std"] }
+clap = { version = "4", default-features = false, features = ["std", "derive", "error-context", "help", "suggestions", "usage"] }
 ureq = { version = "3", default-features = false, features = ["rustls"] }
 
 [lints.rust]
