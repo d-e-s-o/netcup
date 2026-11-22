@@ -19,6 +19,13 @@ pub(crate) struct Args {
   #[arg(short, long)]
   pub(crate) ip: Option<Ipv4Addr>,
 
+  /// The fully qualified domain name to update.
+  ///
+  /// This is the name whose "A" record gets pointed at the address,
+  /// e.g. "home.example.com".
+  #[arg(short, long)]
+  pub(crate) domain: String,
+
   /// Raise the verbosity level.
   #[arg(short, long, action = clap::ArgAction::Count)]
   pub(crate) verbose: u8,
