@@ -22,7 +22,7 @@ grev = { version = "0.2", default-features = false }
 
 [dependencies]
 anyhow = { version = "1", default-features = false, features = ["std"] }
-clap = { version = "4", default-features = false, features = ["std", "derive", "error-context", "help", "suggestions", "usage"] }
+clap = { version = "4", default-features = false, features = ["std", "derive", "env", "error-context", "help", "suggestions", "usage"] }
 serde = { version = "1", default-features = false, features = ["std", "derive"] }
 serde_json = { version = "1", default-features = false, features = ["std"] }
 ureq = { version = "3", default-features = false, features = ["rustls"] }
