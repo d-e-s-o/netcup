@@ -27,6 +27,10 @@ serde = { version = "1", default-features = false, features = ["std", "derive"] 
 serde_json = { version = "1", default-features = false, features = ["std"] }
 ureq = { version = "3", default-features = false, features = ["rustls"] }
 
+[dev-dependencies]
+tempfile = { version = "3", default-features = false }
+test-fork = { version = "0.1", default-features = false }
+
 [lints.rust]
 deprecated_safe = "warn"
 future_incompatible = "warn"

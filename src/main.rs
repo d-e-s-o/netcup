@@ -21,10 +21,11 @@ fn run(args: Args) -> Result<()> {
     domain,
     ip,
     env_token,
+    file_token,
     verbose,
   } = args;
 
-  let token = args::resolve_token(env_token)?;
+  let token = args::resolve_token(env_token, file_token)?;
   let addr = match ip {
     Some(addr) => addr,
     None => pubip::retrieve()?,
