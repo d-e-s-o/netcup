@@ -7,19 +7,11 @@ mod args;
 mod netcup;
 mod pubip;
 
-use std::env;
-
-use anyhow::Context as _;
 use anyhow::Result;
 
 use clap::Parser as _;
 
 use crate::args::Args;
-
-
-/// The name of the environment variable the netcup API token is read
-/// from.
-const ENV_API_TOKEN: &str = "NETCUP_API_TOKEN";
 
 
 /// Point the "A" record of the given domain at the given or discovered
@@ -28,18 +20,11 @@ fn run(args: Args) -> Result<()> {
   let Args {
     domain,
     ip,
+    env_token,
     verbose,
   } = args;
 
-  let token = env::var(ENV_API_TOKEN)
-    .ok()
-    .filter(|token| !token.is_empty())
-    .with_context(|| {
-      format!(
-        "missing netcup API token; create one in the control panel under \
-         \"Master Data > API\" and export it as {ENV_API_TOKEN}"
-      )
-    })?;
+  let token = args::resolve_token(env_token)?;
   let addr = match ip {
     Some(addr) => addr,
     None => pubip::retrieve()?,
