@@ -57,11 +57,18 @@ fn interpret(code: u16, body: &str) -> Result<String> {
 ///
 /// Errors if the request could not be sent or netcup refused it.
 pub(crate) fn update(fqdn: &str, token: &str, addr: Ipv4Addr) -> Result<String> {
-  const TIMEOUT: Duration = Duration::from_secs(10);
+  // On top of the "global" timeout we also set one for the resolve and
+  // connect phases. This is mostly intended as a means of narrowing
+  // down possible issues.
+  const GLOBAL_TIMEOUT: Duration = Duration::from_secs(60);
+  const RESOLVE_TIMEOUT: Duration = Duration::from_secs(10);
+  const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 
   let mut resp = ureq::get(API_URL)
     .config()
-    .timeout_global(Some(TIMEOUT))
+    .timeout_global(Some(GLOBAL_TIMEOUT))
+    .timeout_resolve(Some(RESOLVE_TIMEOUT))
+    .timeout_connect(Some(CONNECT_TIMEOUT))
     .http_status_as_error(false)
     .build()
     .query("action", "update")
