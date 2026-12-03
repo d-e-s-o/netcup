@@ -8,17 +8,22 @@ use std::time::Duration;
 
 use anyhow::Context as _;
 use anyhow::Result;
+use anyhow::anyhow;
 use anyhow::ensure;
 
 use serde::Deserialize;
 
 
-/// The `DynDNS` end point, as documented at
+/// The `DynDNS` end points, as documented at
 /// <https://www.netcup.com/en/helpcenter/documentation/domain/dyn-dns>.
 ///
-/// Note that it only serves domains whose DNS is managed by netcup's
-/// `CloudDNS` offering.
-const API_URL: &str = "https://customercontrolpanel.de/wsDynDns.php";
+/// Netcup serves the very same handler behind each of these hosts, and
+/// we iterate them for redundancy.
+const API_URLS: &[&str] = &[
+  "https://customercontrolpanel.de/wsDynDns.php",
+  "https://www.customercontrolpanel.de/wsDynDns.php",
+  "https://ccp.netcup.net/wsDynDns.php",
+];
 
 
 /// The small JSON envelope netcup wraps every answer into.
@@ -48,15 +53,9 @@ fn interpret(code: u16, body: &str) -> Result<String> {
   Ok(envelope.message)
 }
 
-/// Update the "A" record of `fqdn` to point at `addr`.
-///
-/// Returns the message netcup reported upon success, e.g. whether a
-/// record was actually saved or the update was a no-op.
-///
-/// # Errors
-///
-/// Errors if the request could not be sent or netcup refused it.
-pub(crate) fn update(fqdn: &str, token: &str, addr: Ipv4Addr) -> Result<String> {
+/// Send a single update request to `url` and return netcup's reply as
+/// an HTTP status code and body.
+fn request(url: &str, fqdn: &str, token: &str, addr: Ipv4Addr) -> Result<(u16, String)> {
   // On top of the "global" timeout we also set one for the resolve and
   // connect phases. This is mostly intended as a means of narrowing
   // down possible issues.
@@ -64,7 +63,7 @@ pub(crate) fn update(fqdn: &str, token: &str, addr: Ipv4Addr) -> Result<String> 
   const RESOLVE_TIMEOUT: Duration = Duration::from_secs(10);
   const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 
-  let mut resp = ureq::get(API_URL)
+  let mut resp = ureq::get(url)
     .config()
     .timeout_global(Some(GLOBAL_TIMEOUT))
     .timeout_resolve(Some(RESOLVE_TIMEOUT))
@@ -83,7 +82,30 @@ pub(crate) fn update(fqdn: &str, token: &str, addr: Ipv4Addr) -> Result<String> 
     .read_to_string()
     .context("failed to read response body")?;
 
-  interpret(code, &body)
+  Ok((code, body))
+}
+
+/// Update the "A" record of `fqdn` to point at `addr`.
+///
+/// Returns the message netcup reported upon success, e.g. whether a
+/// record was actually saved or the update was a no-op. We try each
+/// API host in turn, warning about every one that fails to answer.
+pub(crate) fn update(fqdn: &str, token: &str, addr: Ipv4Addr) -> Result<String> {
+  let mut last_err = None;
+
+  for url in API_URLS {
+    match request(url, fqdn, token, addr) {
+      // Any answer is final, refusal included; another mirror would
+      // only echo the same "Invalid token." back at us.
+      Ok((code, body)) => return interpret(code, &body),
+      Err(e) => {
+        eprintln!("warning: `{url}` did not answer: {e:#}");
+        last_err = Some(e);
+      },
+    }
+  }
+
+  Err(last_err.unwrap_or_else(|| anyhow!("no netcup API host answered for `{fqdn}`")))
 }
 
 
