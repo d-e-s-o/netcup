@@ -1,10 +1,23 @@
 [package]
 name = "netcup"
-version = "0.0.0"
+version = "0.1.0"
 authors = ["Daniel Mueller <deso@posteo.net>"]
 edition = "2024"
 license = "GPL-3.0-or-later"
+repository = "https://github.com/d-e-s-o/netcup"
 readme = "README.md"
+categories = [
+  "api-bindings",
+  "command-line-utilities",
+  "network-programming",
+]
+keywords = [
+  "cli",
+  "ddns",
+  "dns",
+  "dyndns",
+  "netcup",
+]
 description = """
 A command line utility for keeping a netcup DNS A record up to date.
 """
